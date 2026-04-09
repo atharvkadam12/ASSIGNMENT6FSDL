@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+</head>
+<body>
+  <h2>All Bookings</h2>
+  <ul id="list"></ul>
+
+  <script>
+    async function loadBookings() {
+      const res = await fetch("/api/bookings");
+      const data = await res.json();
+
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+
+      data.forEach(b => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          ${b.name} - ${b.service} (${b.date} ${b.time})
+          <button onclick="deleteBooking('${b._id}')">Delete</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    async function deleteBooking(id) {
+      await fetch(`/api/bookings/${id}`, { method: "DELETE" });
+      loadBookings();
+    }
+
+    loadBookings();
+  </script>
+</body>
+</html>
